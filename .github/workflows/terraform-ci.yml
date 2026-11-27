@@ -1,0 +1,29 @@
+name: Terraform CI
+
+on:
+  push:
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform-ci.yml"
+  pull_request:
+    paths:
+      - "terraform/**"
+
+jobs:
+  terraform-check:
+    name: Terraform fmt + validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - name: Step 1 - Code checkout karo
+        uses: actions/checkout@v4
+      - name: Step 2 - Terraform install karo
+        uses: hashicorp/setup-terraform@v3
+      - name: Step 3 - Format check (spacing galat to fail)
+        run: terraform fmt -check -recursive
+      - name: Step 4 - Init karo (backend bina, sirf check ke liye)
+        run: terraform init -backend=false
+      - name: Step 5 - Validate karo (code sahi hai ya nahi)
+        run: terraform validate
